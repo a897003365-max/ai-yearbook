@@ -1,0 +1,4 @@
+interface:
+  display_name: "珍妮的年度报告Skill"
+  short_description: "从全年真实对话生成免采访的复古电脑互动年报，附证据与年度来信"
+  default_prompt: "用 $codex-yearbook 直接生成我的年度报告，只依据已有聊天中的可核实记录。"
