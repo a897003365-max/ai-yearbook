@@ -1,63 +1,100 @@
 <div align="center">
 
-# 珍妮的年度报告Skill
+# 通用 AI 年度报告 Skill (`ai-yearbook`)
 
-**把你和 Codex 聊过的一年，装进一台复古电脑。**
+**把你和 AI 聊过的一年，装进一台复古电脑。**
 
-从已授权的历史聊天里，找回做过的事、反复问过的问题，以及那些早已忘记的小插曲。生成一份可离线翻阅的中文 HTML 年报。
+基于 [JennieWei/jennie-dingding-yearbook](https://github.com/JennieWei/jennie-dingding-yearbook)（「珍妮的年度报告Skill」）改造的**跨 Agent、多平台通用版**。自动汇总 Codex、Claude Code、Antigravity、Gemini CLI、Cursor 的本地历史对话（也支持任意自定义 JSONL 导出），生成一份可离线翻阅的中文互动 HTML 年报。
 
-[一键安装](#一键安装) · [生成我的年报](#生成我的年报) · [看看成品](#看看成品) · [下载压缩包](https://github.com/JennieWei/jennie-dingding-yearbook/archive/refs/heads/main.zip)
+[安装到你的 Agent](#安装到你的-agent) · [生成我的年报](#生成我的年报) · [支持的数据来源](#支持的数据来源) · [看看成品](#看看成品)
 
 </div>
 
 ![年报首页，复古电脑的屏幕上显示六个可以进入的章节](docs/assets/readme/home.jpg)
 
-*示例人物“小满”和她的对话记录均为虚构。页面截图来自本仓库的年报模板。*
+*示例人物“小满”和她的对话记录均为虚构。页面截图来自原项目的年报模板。*
 
-## 一键安装
+## 安装到你的 Agent
 
-把下面这段话复制给能访问 GitHub、操作本地文件的 Codex。
+将本仓库中的 `ai-yearbook` 文件夹完整复制到对应工具的个人 Skills 目录，保留内部目录结构（`SKILL.md`、`agents/`、`references/`、`scripts/`、`assets/`）。
+
+| 工具 | 常见个人 Skills 目录 |
+| --- | --- |
+| Claude Code | `~/.claude/skills/ai-yearbook` |
+| Antigravity | `~/.gemini/config/skills/ai-yearbook` 或 `~/.agents/skills/ai-yearbook` |
+| Codex | `~/.codex/skills/ai-yearbook` |
+| Cursor | `~/.cursor/skills/ai-yearbook` |
+| Gemini CLI | `~/.gemini/skills/ai-yearbook` |
+| OpenCode / 通用 | `~/.agents/skills/ai-yearbook`（或项目内 `.agents/skills/ai-yearbook`） |
+
+也可以把下面这段话直接发给能操作本地文件的 AI 编程助手：
 
 ```text
-请帮我安装「珍妮的年度报告Skill」。
-仓库地址 https://github.com/JennieWei/jennie-dingding-yearbook
+请帮我安装「通用 AI 年度报告 Skill（ai-yearbook）」。
+仓库地址 https://github.com/a897003365-max/ai-yearbook
 
-请识别当前 Codex 的个人 Skills 目录，下载仓库，把其中的 codex-yearbook 文件夹完整安装到该目录，并保留里面的目录结构。
-如果已存在同名 Skill，先比较版本并告诉我差异，等我确认再覆盖。
-安装后请检查 SKILL.md、agents、references、scripts 和 assets 中的文件是否齐全，确认 Python 版本为 3.9 或更高，并用两个脚本的 --help 检查入口。
-请告诉我安装位置、检查结果和调用方法。这一步只安装和检查，等我发出生成年报的指令后再读取聊天记录。
+请识别当前工具的个人 Skills 目录，下载仓库（或从本地目录），把其中的 ai-yearbook 文件夹完整安装到该目录，保留 SKILL.md、agents、references、scripts 和 assets 目录结构。
+如果已存在同名 Skill，先比较差异并等我确认再覆盖。
+安装后请确认 Python 版本 >= 3.9，并运行以下三条检查命令：
+1. python3 -B "<安装路径>/scripts/history.py" --help
+2. python3 -B "<安装路径>/scripts/build.py" --help
+3. python3 -B "<安装路径>/scripts/history.py" --list-sources
+这一步只做安装和探测，不要读取我的聊天记录。
 ```
-
-<details>
-<summary><strong>手动安装或从压缩包安装</strong></summary>
-
-1. [下载仓库压缩包](https://github.com/JennieWei/jennie-dingding-yearbook/archive/refs/heads/main.zip)，解压后找到里面的 `codex-yearbook` 文件夹。
-2. 将整个文件夹放入 Codex 使用的个人 Skills 目录。也可以把解压后的文件夹交给 Codex，复制上面的安装指令，让它从本地安装。
-3. 新开一次对话，输入 `$codex-yearbook` 检查能否识别。安装成功后，技能目录中应能直接找到 `codex-yearbook/SKILL.md`。
-
-</details>
 
 ## 生成我的年报
 
-安装后，在新对话里发送这一句。
+安装后，在新对话里发送：
 
 ```text
-使用 $codex-yearbook，根据我今年在各个项目和归档里的聊天记录，直接生成我的个人年度报告。
+使用 ai-yearbook，汇总我今年在各个 AI 工具里的已授权历史对话，直接生成我的个人年度报告。
 ```
 
-也可以指定年份和封面昵称。
+也可以指定年份、称呼或只统计某个来源：
 
 ```text
-用 $codex-yearbook 回顾我的 2025 年，封面昵称用“小满”。把做过的事情和只讨论过的计划分清楚。
+用 ai-yearbook 回顾我的 2026 年，封面昵称用“小满”，吐槽栏标题用“年度观察”。只统计 Claude Code 和 Cursor 的记录，把做过的事情和只讨论过的计划分清楚。
 ```
 
 **开始前需要什么？**
 
-- 能读取你授权的聊天记录、运行本地脚本和保存文件的 Codex。
-- Python 3.9 或更高版本。随附的两个脚本只使用 Python 标准库。
-- 所选年份里能归属于你的历史对话。已有记录足够时，直接生成，免填问卷、免采访。
+- 任意支持 Skills 或可运行本地脚本的 AI Agent。
+- Python 3.9 或更高版本（Windows 可用 `python` 或 `py -3`）。两个脚本**仅使用 Python 标准库**，零第三方依赖。
+- 所选年份里可归属于你的历史对话。已有记录足够时免填问卷、免采访。
 
-**完成后会看到什么？** 打开 Codex 返回的 HTML 文件，点击电脑屏幕上的章节名，镜头会推进到阅读界面。点左侧小节或底部翻页按钮切换内容，按 `Esc` 返回目录。手机上可以横向滑动小节目录。图片、点阵字体和图表都在同一个文件里。
+## 支持的数据来源
+
+所有本地 SQLite 数据库均以只读 URI（`?mode=ro`）打开，绝不修改原工具数据；`--list-sources` 只探测目录存在性，不读取聊天正文。
+
+| 来源 | `--sources` 标识 | 默认目录 | 说明 |
+| --- | --- | --- | --- |
+| Codex | `codex` | `CODEX_HOME` 或 `~/.codex` | 只读 `state_*.sqlite`、`thread_history_*.sqlite` 与 `sessions/`、`archived_sessions/` JSONL |
+| Claude Code | `claude-code` | `CLAUDE_CONFIG_DIR` 或 `~/.claude` | 读取 `projects/**/*.jsonl`，跳过 `subagents/`、`agent-*`、`isSidechain` 与纯工具输出 |
+| Antigravity | `antigravity` | `ANTIGRAVITY_HOME` 或 `~/.gemini/antigravity` | 读取 `brain/*/.system_generated/logs/transcript.jsonl`，仅保留 `USER_EXPLICIT` 轮次 |
+| Gemini CLI | `gemini-cli` | `GEMINI_HOME` 或 `~/.gemini` | 兼容 `tmp/` 与 `history/` 下的 `chats/*.jsonl` 与 `chats/*.json` |
+| Cursor | `cursor` | Windows `%APPDATA%\Cursor\User`<br>macOS `~/Library/Application Support/Cursor/User`<br>Linux `~/.config/Cursor/User` | 读取 `globalStorage/state.vscdb`（`cursorDiskKV`）及旧版 `workspaceStorage/*/state.vscdb` |
+| 任意其他平台 | `--input FILE` | 自定义 JSONL 文件 | `source` 支持任意合法标识（如 `chatgpt`、`claude`、`deepseek`、`opencode`、`custom`），可附带 `project` 和 `tokens` |
+
+常用命令行示例：
+
+```bash
+# 1. 仅探测本机存在哪些工具目录（不读聊天内容）
+python3 -B ai-yearbook/scripts/history.py --list-sources
+
+# 2. 自动采集并合并全部已检测到的工具记录
+python3 -B ai-yearbook/scripts/history.py --year 2026 --out ./run_2026
+
+# 3. 仅采集指定来源
+python3 -B ai-yearbook/scripts/history.py --year 2026 --sources codex,claude-code,cursor --out ./run_2026
+
+# 4. 仅使用外部导出的通用 JSONL
+python3 -B ai-yearbook/scripts/history.py --year 2026 --input ./export.jsonl --input-only --out ./run_2026
+
+# 5. 初始化草稿、重算统计与生成单文件 HTML
+python3 -B ai-yearbook/scripts/build.py ./run_2026 --init
+python3 -B ai-yearbook/scripts/build.py ./run_2026 --facts
+python3 -B ai-yearbook/scripts/build.py ./run_2026 --out ./yearbook_2026.html
+```
 
 ## 看看成品
 
@@ -65,15 +102,9 @@
 | --- | --- |
 | [![对话活跃日历与可折叠的 AI 吐槽](docs/assets/readme/calendar.jpg)](docs/assets/readme/calendar.jpg) | [![选择月份，查看那个月的事情与全年对话量](docs/assets/readme/months.jpg)](docs/assets/readme/months.jpg) |
 
-示例中，小满做完一张书桌，搬进家门时只剩两厘米。于是八月那一页，AI 问了她一句。
-
-> 你给书桌留了两厘米，给负责抬桌子的手指留了多少？
-
-每页都可以有一条这样的吐槽。它需要能对应具体的经历，缺少依据时就留空，阅读时也可以收起。
-
 | 章节 | 你能看到什么 |
 | --- | --- |
-| 00 年度数据档案 | 活跃日历、交流规模、主业以外的好奇心、精力分布、反复思考的主题和年度趣事 |
+| 00 年度数据档案 | 活跃日历、交流规模（含多平台轮次拆解）、主业以外的好奇心、精力分布、反复思考的主题和年度趣事 |
 | 01 你的这一年 | 一个月一件事，点选月份，回看当时具体在忙什么 |
 | 02 事业与成长 | 工作或学业中的实践、方法变化、投入代价和待解决的问题 |
 | 03 生活与家庭 | 从真实记录中选取日常生活、重要关系或兴趣探索 |
@@ -87,60 +118,35 @@
 
 </details>
 
-## AI 怎么得出这些判断？
+## 相比原版的主要改动
 
-假如你在年初问过怎样办一场活动，年末又讨论过现场费用，单凭这两条消息，只能确认你研究过这件事。要写成“办完了活动”，还得找到实际交付、验收或其他可以核实的结果。
-
-这套 Skill 会让 AI 按月份和项目回看原始对话。写长期行为观察时，需要至少两个日期、两个会话的独立依据。报告会列出相关对话日期，方便你回去核对。自我评价、他人的经历、课堂演示和 AI 提出的方案，都不能直接当成你的成绩。
-
-### 数据怎么算？
-
-- **对话轮次**按有效用户发起的轮次统计，按来源和轮次标识去重，并过滤可识别的自动任务及子代理消息。
-- **精力分布**按主要任务归类，展示对话轮数占比。实际工时需要另行记录。
-- **词频**统计筛选后用户消息中的出现次数。同一条消息中多次出现会分别计数。
-- **ChatGPT 会话数**仅在能取得相应的授权记录时展示，和 Codex 分开统计。
-- **Token 用量**来自可核实的本地会话记录。无法可靠拆分的跨年或重复分支会话会跳过，资料不完整时显示小计或“暂无记录”。
-
-## 常见问题
-
-**只有最近几个月的聊天，能生成吗？**
-
-可以。报告会标注可见范围，缺失月份会注明记录不足。若当前环境只能看到本次请求，请在保存过历史记录的设备上使用，或提供你自己的对话导出。其他来源的整理方式见[历史与证据说明](codex-yearbook/references/evidence.md)。
-
-**需要把聊天记录上传到这个仓库吗？**
-
-不需要。采集脚本和生成脚本在本地运行，AI 读取与处理对话的范围取决于你使用的工具及其权限。请在个人工作区生成，妥善保管年报。分享前留意正文、图表和吐槽中涉及自己及他人的信息。
-
-**为什么我的年报和示例页数不同？**
-
-完整结构为六章、31 个阅读页。不同人的记录量、任务类型和可核实的证据不同，部分章节会相应减少小节。具体生成规则见[年报填写说明](codex-yearbook/references/report.md)。
+1. **跨 Agent 通用化**：目录从 `codex-yearbook` 改为 `ai-yearbook`，`SKILL.md` 与文档移除 Codex 专属假设，提供多工具安装与探测方式。
+2. **多平台自动采集**：`scripts/history.py` 新增 Claude Code、Antigravity、Gemini CLI、Cursor 四类本地只读适配器，`--input` 取消 `source` 白名单限制并支持可选 `project` 与 `tokens` 字段。
+3. **无偏合并与动态统计**：`scripts/build.py` 移除“有 Codex 就丢弃其他来源”的优先逻辑，按全部保留轮次统计日历/分组/词频，并自动生成 `scale`（多平台时显示各工具轮次分布）。加强 Windows 路径隐私检测。
+4. **模板去硬编码**：`assets/yearbook.html` 移除 5 处 Codex/ChatGPT 硬编码文案，支持通过 `draft.json` 的 `assistantLabel`（吐槽栏标题）与 `signature`（信末落款）自定义。完整保留原版午夜卧室图片、点阵字体和交互体验。
 
 ## 仓库结构
-
-<details>
-<summary><strong>查看文件和用途</strong></summary>
 
 ```text
 README.md                         使用说明
 docs/assets/readme/               虚构示例的实际界面截图
-codex-yearbook/                   安装时复制这个文件夹
+tests/test_yearbook.py            多平台适配器与端到端回归测试（全合成数据）
+ai-yearbook/                      安装时复制这个文件夹
 ├── SKILL.md                      入口和分析规则
 ├── agents/
-│   └── openai.yaml               显示名称和调用指令
+│   └── openai.yaml               显示名称和调用指令（兼容 Codex）
 ├── references/
-│   ├── evidence.md               历史记录范围与证据判断
+│   ├── evidence.md               五类本地来源、导出格式与证据判断
 │   └── report.md                 各章内容与填写方式
 ├── scripts/
-│   ├── history.py                读取、整理和去重对话记录
-│   └── build.py                  统计、核对引用并生成年报
+│   ├── history.py                多平台只读采集、去重与脱敏
+│   └── build.py                  统计、核对引用并生成单文件年报
 └── assets/
     └── yearbook.html             午夜卧室、字体、图表与页面交互
 ```
 
-</details>
+## 致谢
 
-## 关于珍妮丁丁
-
-这套 Skill 来自「珍妮丁丁说AI」制作个人年报时的一次尝试。珍妮想知道，回看一整年的对话，AI 能不能发现一些当时没留意的细节。现在，你也可以在自己的记录里试一试。
+本项目基于 [JennieWei/jennie-dingding-yearbook](https://github.com/JennieWei/jennie-dingding-yearbook)（「珍妮的年度报告Skill」）改造，感谢原作者「珍妮丁丁说AI」的设计与开源。
 
 模板使用 [Fusion Pixel 点阵字体](https://github.com/TakWolf/fusion-pixel-font)，字体许可说明随模板内嵌。

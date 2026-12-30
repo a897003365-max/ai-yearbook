@@ -631,9 +631,9 @@ main[data-chapter="1"] #text p{font:500 1.3em/1.8 var(--title)}
 <section id="viewer" aria-label="章节阅读" hidden>
 <div class="titlebar"><button id="close" aria-label="返回目录">← 目录</button><h2></h2><span id="position"></span></div>
 <div id="middle"><nav id="tabs" aria-label="本章小节"></nav><article tabindex="0" id="text"></article></div>
-<aside class="comment" aria-label="ChatGPT 官方吐槽">
+<aside class="comment" aria-label="AI 吐槽">
 <button id="quipToggle" aria-expanded="true" aria-controls="quip">
- <span class="pixel" aria-hidden="true"></span><span>ChatGPT 官方吐槽</span><span class="indicator" aria-hidden="true"></span>
+ <span class="pixel" aria-hidden="true"></span><span id="quipLabel">AI 吐槽</span><span class="indicator" aria-hidden="true"></span>
 </button>
 <div id="quip"></div>
 </aside>
@@ -686,8 +686,12 @@ function peak(list,unit){
   return list.flatMap((v,i)=>v===max?[i+1]:[]).join('、')+' 月 · '+max+unit;
 }
 const stats=report.stats;
-const scale=[[report.isLocal?'Codex 对话总轮次':'已读取对话轮次',fmt(total,' 轮')],['ChatGPT 历史会话',fmt(report.gpt,' 个')],[report.partialTokens?'Codex 已核实 Token 小计':'Codex 累计 Token',amount(report.tokens)]];
-const hours=table(['指标',report.isLocal?'Codex 本地记录':'已提供的聊天记录'],[
+const scale=Array.isArray(report.scale)&&report.scale.length?report.scale:[
+  ['对话总轮次',fmt(total,' 轮')],
+  ['历史会话数',fmt(report.sessions,' 个')],
+  [report.partialTokens?'已核实 Token 小计':'累计 Token',amount(report.tokens)]
+];
+const hours=table(['指标',report.sourceLabel||'年度对话记录'],[
   ['有对话的日子',hasDays?fmt(dates.length,' 天'):'暂无记录'],
   ['最长连续使用',hasDays?best+' 天，'+period:'暂无记录'],
   ['活跃天数最多的月份',peak(active,' 天')],
@@ -733,7 +737,7 @@ const chapters=[
  ['事业与成长',makeEntries(report.career)],
  ['生活与家庭',makeEntries(report.life)],
  ['AI 眼中的'+name,makeEntries(report.insights)],
- ['写给 '+(year+1)+' 年的'+name,[['致'+name,'',pars(report.letter)+pars(['年度回顾 · Codex\n'+until.replaceAll('-','.')]),report.afterword||'']]]
+ ['写给 '+(year+1)+' 年的'+name,[['致'+name,'',pars(report.letter)+pars([(report.signature||'年度回顾 · AI')+'\n'+until.replaceAll('-','.')]),report.afterword||'']]]
 ];
 document.title=name+'的'+year+' · 午夜档案';
 document.querySelector('#home').setAttribute('aria-label',name+'年度报告目录');
@@ -744,6 +748,9 @@ digits.textContent=year;
 cover.append(digits);
 document.querySelector('.line span').textContent=(report.latin||'PERSONAL')+'  /  YEARBOOK';
 document.getElementById('stamp').textContent=until.replaceAll('-','.');
+const quipTitle=report.assistantLabel||'AI 吐槽';
+document.querySelector('.comment').setAttribute('aria-label',quipTitle);
+document.getElementById('quipLabel').textContent=quipTitle;
 
 const $=s=>document.querySelector(s);
 const main=$('main'), menu=$('#menu'), tabs=$('#tabs'), viewer=$('#viewer'), article=$('#text');
@@ -900,7 +907,7 @@ function monthCaption(i){
   if(m>last.slice(0,2))return caption+'尚未到来';
   if(m<startKey.slice(0,2))return caption+'缺少记录';
   const cutoff=m===last.slice(0,2)?'（截至 '+Number(last.slice(2))+' 日）':'';
-  return caption+(values[i]?values[i]+(report.isLocal?' 轮 Codex 对话':' 轮对话'):'未见对话记录')+cutoff;
+  return caption+(values[i]?values[i]+' 轮对话':'未见对话记录')+cutoff;
 }
 function showMonths(){
   if(!hasDays)return;
