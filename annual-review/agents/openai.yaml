@@ -1,0 +1,4 @@
+interface:
+  display_name: "写给你的年度回顾"
+  short_description: "把获准的对话和作品按事件串成私人翻页故事、年度信和分享图"
+  default_prompt: "请用 $annual-review 做我的年度回顾，先让我选风格，再确认可用资料。"

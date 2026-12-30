@@ -1,20 +1,61 @@
-<div align="center">
+# AI Yearbook · 写给你的年度回顾
 
-# 通用 AI 年度报告 Skill (`ai-yearbook`)
+从你授权的对话和作品里，找出这一年真正发生的事。仓库提供两套可独立安装的 Agent Skills。
 
-**把你和 AI 聊过的一年，装进一台复古电脑。**
+| 想做什么 | 安装哪个目录 | 成品 |
+| --- | --- | --- |
+| 从一个具体事件写起，先看选题或试读一章 | [`annual-review/`](annual-review/SKILL.md) | 第二人称翻页故事、年度信、可选的分享图 |
+| 回看全年活动、月历和主题，翻一份复古电脑年报 | [`ai-yearbook/`](ai-yearbook/SKILL.md) | 带日历、图表和年度来信的单个 HTML |
 
-基于 [JennieWei/jennie-dingding-yearbook](https://github.com/JennieWei/jennie-dingding-yearbook)（「珍妮的年度报告Skill」）改造的**跨 Agent、多平台通用版**。自动汇总 Codex、Claude Code、Antigravity、Gemini CLI、Cursor 的本地历史对话（也支持任意自定义 JSONL 导出），生成一份可离线翻阅的中文互动 HTML 年报。
+两种版本都用 Python 3.9+ 标准库。把选中的整个文件夹放入当前助手支持的技能目录，保留文件夹名称和内部结构。没有技能管理器时，也可以让能操作本地文件的助手直接按对应的 `SKILL.md` 执行。无需指定模型或登录某个厂商的账号。
 
-[安装到你的 Agent](#安装到你的-agent) · [生成我的年报](#生成我的年报) · [支持的数据来源](#支持的数据来源) · [看看成品](#看看成品)
+## 怎么选风格
 
-</div>
+想在两种风格间切换，把 `annual-review/` 和 `ai-yearbook/` 分别放到同一个技能目录。新建年报时说「帮我做一份年度回顾」，助手会先问「这次想看翻页故事，还是复古电脑年报？」指定了风格就直接使用。只安装其中一个也能独立运行，点名对应风格即可。
+
+以后加风格时，新建一个能独立安装的技能目录，描述用 `AI Yearbook 风格「名称」` 开头，入口沿用一次选择、选定后直达的约定。让新风格出现在同一道题里，保留各自的写作方法和模板。
+
+## 生成翻页故事
+
+可以把下面的要求直接交给你的助手。
+
+```text
+从 https://github.com/a897003365-max/ai-yearbook 安装 annual-review 文件夹到当前助手的个人技能目录。
+如果已经安装，先给我看差异。只检查 Python 版本和脚本帮助，不扫描历史。
+```
+
+安装后可以这样开始。
+
+```text
+请用 annual-review 的翻页故事回顾我学画的一年。只使用我指定的日记和本地导出。
+先按作品整理我改过哪些地方、后来发生了什么，再做一章没有照片的样稿。
+```
+
+- **只用导出文件**。任何平台都可整理成[逐条或逐轮 JSONL](annual-review/references/reading.md)。也可直接使用复古版采集器在本地生成的单份 `events.jsonl`。
+- **直接读会话**。用 `--agent 类型 根目录` 指定 Claude Code、Gemini CLI、Pi、WorkBuddy、Kimi Code、Cline 或 Codex。可同时指定多个来源，不自动搜索其他目录。
+- **只用作品、日记或采访**。按[生成方法](annual-review/references/format.md)选择资料，跳过会话采集。统计和照片均可关闭。自动导出 JPG 需要本机支持的浏览器。
+- **先盘点再读**。本地扫描会处理正文、估算阅读成本、生成私人批次。片段交给助手阅读时会进入模型上下文。批次和原稿放在公开仓库以外，网页默认仅供自己查看。
+
+以下命令在仓库外的新项目中准备私人材料。用你实际选择的路径、年份和时区替换示例参数。
+
+```sh
+python3 -B annual-review/scripts/review.py init ../my-review --year 2025 --sources sessions
+python3 -B annual-review/scripts/sessions.py scan --year 2025 --timezone UTC --input ../my-export.jsonl --out ../my-review/private/sessions
+```
+
+完成[阅读和写作](annual-review/references/writing.md)并填好 `review.json` 后再生成网页。
+
+```sh
+python3 -B annual-review/scripts/review.py build ../my-review/review.json --out ../my-review/edition-01
+```
+
+## 复古电脑年报
 
 ![年报首页，复古电脑的屏幕上显示六个可以进入的章节](docs/assets/readme/home.jpg)
 
 *示例人物“小满”和她的对话记录均为虚构。页面截图来自原项目的年报模板。*
 
-## 安装到你的 Agent
+## 安装复古年报
 
 将本仓库中的 `ai-yearbook` 文件夹完整复制到对应工具的个人 Skills 目录，保留内部目录结构（`SKILL.md`、`agents/`、`references/`、`scripts/`、`assets/`）。
 
@@ -42,18 +83,18 @@
 这一步只做安装和探测，不要读取我的聊天记录。
 ```
 
-## 生成我的年报
+## 生成复古年报
 
 安装后，在新对话里发送：
 
 ```text
-使用 ai-yearbook，汇总我今年在各个 AI 工具里的已授权历史对话，直接生成我的个人年度报告。
+用 ai-yearbook 的复古电脑风格，汇总今年我已授权的历史对话，生成个人年度报告。
 ```
 
 也可以指定年份、称呼或只统计某个来源：
 
 ```text
-用 ai-yearbook 回顾我的 2026 年，封面昵称用“小满”，吐槽栏标题用“年度观察”。只统计 Claude Code 和 Cursor 的记录，把做过的事情和只讨论过的计划分清楚。
+用 ai-yearbook 的复古电脑风格回顾我的 2026 年，封面昵称用“小满”，吐槽栏标题用“年度观察”。只统计 Claude Code 和 Cursor 的记录，把做过的事情和只讨论过的计划分清楚。
 ```
 
 **开始前需要什么？**
@@ -62,9 +103,9 @@
 - Python 3.9 或更高版本（Windows 可用 `python` 或 `py -3`）。两个脚本**仅使用 Python 标准库**，零第三方依赖。
 - 所选年份里可归属于你的历史对话。已有记录足够时免填问卷、免采访。
 
-## 支持的数据来源
+## 复古年报的数据来源
 
-所有本地 SQLite 数据库均以只读 URI（`?mode=ro`）打开，绝不修改原工具数据；`--list-sources` 只探测目录存在性，不读取聊天正文。
+复古年报的本地 SQLite 数据库均以只读 URI（`?mode=ro`）打开，绝不修改原工具数据；`--list-sources` 只探测目录存在性，不读取聊天正文。
 
 | 来源 | `--sources` 标识 | 默认目录 | 说明 |
 | --- | --- | --- | --- |
@@ -75,7 +116,7 @@
 | Cursor | `cursor` | Windows `%APPDATA%\Cursor\User`<br>macOS `~/Library/Application Support/Cursor/User`<br>Linux `~/.config/Cursor/User` | 读取 `globalStorage/state.vscdb`（`cursorDiskKV`）及旧版 `workspaceStorage/*/state.vscdb` |
 | 任意其他平台 | `--input FILE` | 自定义 JSONL 文件 | `source` 支持任意合法标识（如 `chatgpt`、`claude`、`deepseek`、`opencode`、`custom`），可附带 `project` 和 `tokens` |
 
-常用命令行示例：
+以下是复古年报的常用命令。只有全部来源都得到授权时才使用自动采集。
 
 ```bash
 # 1. 仅探测本机存在哪些工具目录（不读聊天内容）
@@ -96,7 +137,7 @@ python3 -B ai-yearbook/scripts/build.py ./run_2026 --facts
 python3 -B ai-yearbook/scripts/build.py ./run_2026 --out ./yearbook_2026.html
 ```
 
-## 看看成品
+## 复古年报预览
 
 | 年度数据档案 | 每月回顾 |
 | --- | --- |
@@ -118,35 +159,15 @@ python3 -B ai-yearbook/scripts/build.py ./run_2026 --out ./yearbook_2026.html
 
 </details>
 
-## 相比原版的主要改动
+## 开发与验证
 
-1. **跨 Agent 通用化**：目录从 `codex-yearbook` 改为 `ai-yearbook`，`SKILL.md` 与文档移除 Codex 专属假设，提供多工具安装与探测方式。
-2. **多平台自动采集**：`scripts/history.py` 新增 Claude Code、Antigravity、Gemini CLI、Cursor 四类本地只读适配器，`--input` 取消 `source` 白名单限制并支持可选 `project` 与 `tokens` 字段。
-3. **无偏合并与动态统计**：`scripts/build.py` 移除“有 Codex 就丢弃其他来源”的优先逻辑，按全部保留轮次统计日历/分组/词频，并自动生成 `scale`（多平台时显示各工具轮次分布）。加强 Windows 路径隐私检测。
-4. **模板去硬编码**：`assets/yearbook.html` 移除 5 处 Codex/ChatGPT 硬编码文案，支持通过 `draft.json` 的 `assistantLabel`（吐槽栏标题）与 `signature`（信末落款）自定义。完整保留原版午夜卧室图片、点阵字体和交互体验。
+两个技能分别包含自己的入口、说明、脚本和离线资源，可以独立复制。仓库根目录的测试只使用合成资料。
 
-## 仓库结构
-
-```text
-README.md                         使用说明
-docs/assets/readme/               虚构示例的实际界面截图
-tests/test_yearbook.py            多平台适配器与端到端回归测试（全合成数据）
-ai-yearbook/                      安装时复制这个文件夹
-├── SKILL.md                      入口和分析规则
-├── agents/
-│   └── openai.yaml               显示名称和调用指令（兼容 Codex）
-├── references/
-│   ├── evidence.md               五类本地来源、导出格式与证据判断
-│   └── report.md                 各章内容与填写方式
-├── scripts/
-│   ├── history.py                多平台只读采集、去重与脱敏
-│   └── build.py                  统计、核对引用并生成单文件年报
-└── assets/
-    └── yearbook.html             午夜卧室、字体、图表与页面交互
+```sh
+python3 -B -m unittest discover -s tests -v
 ```
 
-## 致谢
+## 来源与致谢
 
-本项目基于 [JennieWei/jennie-dingding-yearbook](https://github.com/JennieWei/jennie-dingding-yearbook)（「珍妮的年度报告Skill」）改造，感谢原作者「珍妮丁丁说AI」的设计与开源。
-
-模板使用 [Fusion Pixel 点阵字体](https://github.com/TakWolf/fusion-pixel-font)，字体许可说明随模板内嵌。
+- 翻页故事版改编自丁丁的 [dingshuxin353/annual-review](https://github.com/dingshuxin353/annual-review/tree/b19fc9f17acb8c7d0d93f2ce365db07bbe6676c6/annual-review)，保留翻页、用量日历、照片遮挡和分享图功能。这里增加了跨助手输入、独立于宿主的分批阅读方法和按事件写作的指引。
+- 复古电脑年报改编自 [JennieWei/jennie-dingding-yearbook](https://github.com/JennieWei/jennie-dingding-yearbook)，模板使用 [Fusion Pixel 点阵字体](https://github.com/TakWolf/fusion-pixel-font)，字体许可说明随模板内嵌。
